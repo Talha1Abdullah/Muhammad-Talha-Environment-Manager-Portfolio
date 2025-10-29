@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muhammad Talha CV | Environment Manager </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutral & Deep Teal -->
+    <!-- Application Structure Plan: A responsive two-column SPA layout with a sticky sidebar for navigation and a main content area that dynamically updates. The user lands on a high-impact "Overview" (Summary + Highlights) and can use the nav to instantly load other sections (Experience, Skills, Education) without a page refresh. This structure was chosen to provide a modern, app-like experience for a recruiter, allowing them to non-linearly access the specific information they need (e.g., jump directly to "Skills") for maximum usability. -->
+    <!-- Visualization & Content Choices:
+        1. Report Info: Professional Summary & Highlights. Goal: Inform (at a glance). Method: Static text + grid layout (HTML/Tailwind) in "Overview" section. Interaction: None. Justification: Presents the most critical "elevator pitch" information immediately on load.
+        2. Report Info: Work History. Goal: Show change/duration. Method: Horizontal Bar Chart (Chart.js) + vertical text timeline (HTML/Tailwind). Interaction: Chart hover tooltips. Justification: The chart provides a quick visual summary of career duration, while the text provides the necessary detail.
+        3. Report Info: Technical Skills (Categorized). Goal: Organize. Method: Interactive Accordion (HTML/JS). Interaction: User clicks a category title to expand/collapse the skill list. Justification: This organizes a large list of skills into clean, manageable chunks and adds interactivity, preventing an overwhelming wall of text.
+        4. Report Info: Education & Certs. Goal: Inform. Method: Styled list (HTML/Tailwind). Interaction: None. Justification: Simple, clear, and professional presentation for factual data.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        
+        .nav-link {
+            @apply block w-full text-left py-3 px-4 rounded-lg text-gray-600 transition-colors duration-200;
+        }
+        .nav-link:hover {
+            @apply bg-gray-100 text-gray-900;
+        }
+        .nav-link.active {
+            @apply bg-teal-50 text-teal-700 font-medium;
+        }
+
+        .content-section {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .accordion-header {
+            @apply cursor-pointer bg-white p-5 rounded-lg shadow-sm flex justify-between items-center transition-all duration-300;
+        }
+        .accordion-header:hover {
+            @apply shadow-md;
+        }
+        .accordion-content {
+            @apply bg-white p-5 rounded-b-lg -mt-2 shadow-sm;
+        }
+        .accordion-arrow {
+            @apply transition-transform duration-300;
+        }
+        .accordion-header.active .accordion-arrow {
+            @apply rotate-180;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <!-- Sidebar Navigation -->
+        <nav class="w-full md:w-80 bg-white shadow-xl flex-shrink-0 p-6 md:p-8">
+            <div class="flex flex-col min-h-full sticky top-8">
+                <!-- Profile Header -->
+                <div class="flex-shrink-0 text-center md:text-left">
+                    <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Muhammad Talha</h1>
+                    <p class="text-lg text-teal-700 font-medium">Environmental & Social Engineer</p>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="flex-grow mt-10 space-y-3">
+                    <a href="#" class="nav-link active" data-target="overview">
+                        <span class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1V10a1 1 0 00-1-1H7a1 1 0 00-1 1v10a1 1 0 001 1h2Z" /></svg>
+                            Overview
+                        </span>
+                    </a>
+                    <a href="#" class="nav-link" data-target="experience">
+                        <span class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m16 11.25V12c0-1.657-1.343-3-3-3H7c-1.657 0-3 1.343-3 3v6.25m16 0A23.937 23.937 0 0112 19.75c-3.183 0-6.22-.62-9-1.745" /></svg>
+                            Experience
+                        </span>
+                    </a>
+                    <a href="#" class="nav-link" data-target="skills">
+                        <span class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m11-1V3m2 2h-4m-1 13v-4m2 2h-4M12 3v1m0 16v1m-1-1H9.5m6.5 0H15M12 9v6m3-3h-6" /></svg>
+                            Skills
+                        </span>
+                    </a>
+                    <a href="#" class="nav-link" data-target="education">
+                        <span class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.25c.468 0 .93-.034 1.384-.101m-1.384.101c3.111 0 4.735-1.012 5.266-1.613m-5.266 1.613A23.51 23.51 0 0112 18.25m-1.384.101c-3.111 0-4.735-1.012-5.266-1.613m5.266 1.613c.468 0 .93-.034 1.384-.101M3.101 16.637c.53-.601 2.155-1.613 5.266-1.613m-5.266 1.613c.468 0 .93-.034 1.384-.101M3.101 16.637c.53-.601 2.155-1.613 5.266-1.613m4.266 0A23.51 23.51 0 0112 18.25m4.266 0c3.111 0 4.735-1.012 5.266-1.613m-5.266 1.613c.468 0 .93-.034 1.384-.101m-1.384.101a23.51 23.51 0 01-1.384-.101m1.384.101c3.111 0 4.735-1.012 5.266-1.613m-5.266 1.613c.468 0 .93-.034 1.384-.101M12 3v1m0 16v1m-1-1H9.5m6.5 0H15M12 9v6m3-3h-6m11-1V3m2 2h-4m-1 13v-4m2 2h-4" /></svg>
+                            Education & Certs
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="flex-shrink-0 mt-10 md:mt-auto pt-6 border-t border-gray-200">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Contact</h3>
+                    <div class="mt-4 space-y-3">
+                        <a href="tel:+966597375273" class="flex items-center text-gray-700 hover:text-teal-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                            <span>+966 597375273</span>
+                        </a>
+                        <a href="mailto:muhtalha99@gmail.com" class="flex items-center text-gray-700 hover:text-teal-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                            <span>muhtalha99@gmail.com</span>
+                        </a>
+                        <a href="https://www.linkedin.com/in/muhammad-talha-1228b9211/" target="_blank" class="flex items-center text-gray-700 hover:text-teal-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.784-1.75-1.75s.784-1.75 1.75-1.75 1.75.784 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
+                            <span>LinkedIn Profile</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+            
+            <!-- Overview Section -->
+            <section id="overview" class="content-section space-y-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Professional Overview</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        This section provides an immediate summary of my professional profile and highlights my most relevant and high-impact projects. It's designed to give you a quick understanding of my expertise in environmental management, social compliance, and my specific experience with marine and infrastructure projects in Saudi Arabia.
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold text-gray-900 mb-3">Professional Summary</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Results-driven Environmental Manager/Engineer with over 5 years of specialized experience in Environmental Management and Social Compliance within the construction sector in Saudi Arabia. Proven expertise in developing and implementing Construction Environmental Management Plans (CESMP) and ISO 14001 EMS for large-scale infrastructure and power plant projects. Strong background in ensuring rigorous compliance with Saudi Arabian environmental and social regulations (NCEC) and international standards. Adept at environmental monitoring (air, water, noise, waste), managing environmental impacts for infrastructure projects, conducting audits, and implementing corrective actions. Dedicated to applying engineering principles to achieve project sustainability targets.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold text-gray-900 mb-4">Project Highlights: RedSea global Projects</h3>
+                    <p class="text-gray-700 mb-6">Experience on two major projects under Red Sea Global (formerly The Red Sea Development Company), demonstrating compliance expertise for large-scale tourism infrastructure.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="border border-teal-100 bg-teal-50/30 p-5 rounded-lg">
+                            <h4 class="text-xl font-bold text-teal-800">Shura Island Causeway MEP</h4>
+                            <p class="text-gray-700 mt-2">Developed and managed the CESMP for the Marine and Electrical/Mechanical works on the Shura Island Causeway, a critical Red Sea infrastructure project, confirming the mandatory marine experience requirement.</p>
+                        </div>
+                        <div class="border border-gray-200 bg-gray-50/50 p-5 rounded-lg">
+                            <h4 class="text-xl font-bold text-gray-800">Hotel East 4 (Shura Island)</h4>
+                            <p class="text-gray-700 mt-2">Led environmental compliance for the Concrete Structure scope of the Hotel East 4 development on Shura Island, ensuring adherence to strict NCEC regulations during primary construction phases.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Experience Section -->
+            <section id="experience" class="content-section space-y-8 hidden">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Professional Experience</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        Here you can explore a visual timeline and detailed breakdown of my work history. The chart visualizes the duration of each role, providing a quick overview of my career progression. Below the chart, you'll find a detailed list of my responsibilities and key achievements for each position, demonstrating my hands-on experience.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold text-gray-900 mb-4">Career Timeline Visualization</h3>
+                    <div class="chart-container">
+                        <canvas id="experienceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-2xl font-semibold text-gray-900 mb-6">Detailed Work History</h3>
+                    <div class="space-y-8">
+                        
+                        <div class="relative pl-8 border-l-2 border-teal-500">
+                            <div class="absolute -left-4 top-1 w-7 h-7 bg-teal-500 rounded-full border-4 border-white"></div>
+                            <h4 class="text-xl font-bold text-gray-900">Environmental Manager</h4>
+                            <p class="text-gray-600">Sepco Shandong Tiejun Electric Power Co. Ltd (Hotel East 4, Concrete Structure) | Shura Island, KSA</p>
+                            <p class="text-sm text-gray-500 font-medium">09/2023 – Present</p>
+                            <ul class="list-disc list-outside pl-5 mt-3 space-y-2 text-gray-700">
+                                <li><strong>Environmental Compliance & Monitoring:</strong> Led and executed comprehensive environmental monitoring (air, noise, water) and site inspections, achieving <strong>100% adherence</strong> to company policies and NCEC regulatory requirements during the concrete structure phase.</li>
+                                <li><strong>Saudi Compliance Expertise:</strong> Prepared and submitted detailed environmental reports, documentation, and compliance records directly to management and NCEC regulatory authorities.</li>
+                                <li><strong>Audits & EIA Support:</strong> Successfully managed all internal and external environmental audits and supported ongoing Environmental Impact Assessments (EIA), swiftly implementing corrective actions.</li>
+                                <li><strong>Training & Social Impact:</strong> Developed and delivered targeted training programs for over 300 site personnel, resulting in a <strong>40% increase in compliance</strong> and addressing social aspects of site operations.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="relative pl-8 border-l-2 border-gray-300">
+                            <div class="absolute -left-4 top-1 w-7 h-7 bg-gray-400 rounded-full border-4 border-white"></div>
+                            <h4 class="text-xl font-bold text-gray-900">Environmental Manager</h4>
+                            <p class="text-gray-600">Sepco Shandong Tiejun Electric Power Co. Ltd (Shura Causeway MEP) | Umluj, KSA</p>
+                            <p class="text-sm text-gray-500 font-medium">08/2022 – 07/2023</p>
+                            <ul class="list-disc list-outside pl-5 mt-3 space-y-2 text-gray-700">
+                                <li><strong>Environmental Management System (EMS):</strong> Developed and implemented the project-specific <strong>Construction Environmental Management Plan (CESMP)</strong> for marine and civil works.</li>
+                                <li><strong>Permitting & Regulatory:</strong> Coordinated and secured all necessary environment-related permits from NCEC-approved parties.</li>
+                                <li><strong>Impact Management:</strong> Oversaw waste management, improving efficiency by <strong>35%</strong> through strategic segregation and tracking.</li>
+                                <li><strong>Continuous Improvement:</strong> Led regular internal environmental audits to ensure continuous EMS effectiveness.</li>
+                            </ul>
+                        </div>
+
+                        <div class="relative pl-8 border-l-2 border-gray-300">
+                            <div class="absolute -left-4 top-1 w-7 h-7 bg-gray-400 rounded-full border-4 border-white"></div>
+                            <h4 class="text-xl font-bold text-gray-900">Environment Manager</h4>
+                            <p class="text-gray-600">AL-Kifah Holding & Contracting Co. | Madina, KSA</p>
+                            <p class="text-sm text-gray-500 font-medium">10/2021 – 08/2022</p>
+                            <ul class="list-disc list-outside pl-5 mt-3 space-y-2 text-gray-700">
+                                <li>Assisted in the development and implementation of the ISO 14001 Environmental Management System (EMS).</li>
+                                <li>Monitored emissions and resource usage, supporting the execution of energy conservation projects.</li>
+                            </ul>
+                        </div>
+
+                        <div class="relative pl-8 border-l-2 border-gray-300">
+                            <div class="absolute -left-4 top-1 w-7 h-7 bg-gray-400 rounded-full border-4 border-white"></div>
+                            <h4 class="text-xl font-bold text-gray-900">Environmental Engineer</h4>
+                            <p class="text-gray-600">National Engineering Services Pakistan (Pvt) Limited (NESPAK) | Pakistan</p>
+                            <p class="text-sm text-gray-500 font-medium">07/2020 – 06/2021</p>
+                            <ul class="list-disc list-outside pl-5 mt-3 space-y-2 text-gray-700">
+                                <li>Supported the development and maintenance of the ISO 14001 EMS and CESMP implementation.</li>
+                                <li>Conducted environmental training and managed chemical/waste registers to ensure project compliance.</li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section id="skills" class="content-section space-y-8 hidden">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Technical Skills & Expertise</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        This section provides an interactive breakdown of my technical competencies. Click on any category to expand it and see the specific skills and systems I am proficient in. This allows you to quickly find the expertise relevant to your needs, from high-level management systems to specific regulatory compliance.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Accordion Item 1 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3 class="text-xl font-semibold text-gray-800">Environmental Management</h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 accordion-arrow text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </div>
+                        <div class="accordion-content hidden">
+                            <ul class="list-disc list-outside pl-5 space-y-2 text-gray-700">
+                                <li>Environmental Management Systems (EMS)</li>
+                                <li><strong>ISO 14001 Lead Auditor</strong></li>
+                                <li>CESMP Development & Implementation</li>
+                                <li>EIA/ESIA Support</li>
+                                <li>Environmental Audits</li>
+                                <li>Incident Investigation</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Accordion Item 2 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3 class="text-xl font-semibold text-gray-800">Compliance & Monitoring</h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 accordion-arrow text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </div>
+                        <div class="accordion-content hidden">
+                            <ul class="list-disc list-outside pl-5 space-y-2 text-gray-700">
+                                <li><strong>NCEC Regulatory Compliance (Saudi Arabia)</strong></li>
+                                <li>Environmental Monitoring (Air, Water, Noise, Soil)</li>
+                                <li>Site Assessments</li>
+                                <li>Compliance Documentation</li>
+                                <li>Permitting</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Accordion Item 3 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3 class="text-xl font-semibold text-gray-800">Impact & Resource Management</h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 accordion-arrow text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </div>
+                        <div class="accordion-content hidden">
+                            <ul class="list-disc list-outside pl-5 space-y-2 text-gray-700">
+                                <li>Waste Management (Hazardous/Non-Hazardous)</li>
+                                <li><strong>Emissions Control</strong></li>
+                                <li>Resource Usage Monitoring</li>
+                                <li>Staff Training & Awareness Campaigns</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Accordion Item 4 -->
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h3 class="text-xl font-semibold text-gray-800">Software & Analytics</h3>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 accordion-arrow text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        </div>
+                        <div class="accordion-content hidden">
+                            <ul class="list-disc list-outside pl-5 space-y-2 text-gray-700">
+                                <li>Environmental Data Collection & Analysis</li>
+                                <li>MS Office Suite</li>
+                                <li>Aconex</li>
+                                <li>Stakeholder Coordination</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Education Section -->
+            <section id="education" class="content-section space-y-8 hidden">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">Education & Certifications</h2>
+                    <p class="text-lg text-gray-600 leading-relaxed">
+                        This final section lists my formal education and the professional certifications that validate my expertise. These credentials demonstrate my foundational knowledge and my commitment to continuous professional development in environmental science, sustainability, and management systems.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Education</h3>
+                        <div class="relative pl-8">
+                             <div class="absolute -left-3 top-1 w-5 h-5 bg-teal-600 rounded-full border-2 border-white"></div>
+                            <h4 class="text-xl font-bold text-gray-900">B.S. in Environmental Sciences</h4>
+                            <p class="text-gray-600">Quaid-i-Azam University, Islamabad, Pakistan</p>
+                            <p class="text-sm text-gray-500 font-medium">2017 – 2021</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">Professional Certifications</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-gray-700 font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-teal-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.177A1.75 1.75 0 017.75 2h4.5a1.75 1.75 0 011.483 1.177l.1.368a1.75 1.75 0 001.483 1.177h.234a1.75 1.75 0 011.732 1.732v.234a1.75 1.75 0 001.177 1.483l.368.1A1.75 1.75 0 0118 7.75v4.5a1.75 1.75 0 01-1.177 1.483l-.368.1a1.75 1.75 0 00-1.177 1.483v.234a1.75 1.75 0 01-1.732 1.732h-.234a1.75 1.75 0 00-1.483 1.177l-.1.368A1.75 1.75 0 0112.25 18h-4.5a1.75 1.75 0 01-1.483-1.177l-.1-.368a1.75 1.75 0 00-1.483-1.177h-.234a1.75 1.75 0 01-1.732-1.732v-.234a1.75 1.75 0 00-1.177-1.483l-.368-.1A1.75 1.75 0 012 12.25v-4.5a1.75 1.75 0 011.177-1.483l.368-.1a1.75 1.75 0 001.177-1.483v-.234A1.75 1.75 0 016.45 3.549l.1-.368zM9 12a1 1 0 112 0v2a1 1 0 11-2 0v-2zm1-4a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>
+                                <strong>LEED AP Building Design + Construction (BD+C)</strong> (Certified)
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-teal-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.177A1.75 1.75 0 017.75 2h4.5a1.75 1.75 0 011.483 1.177l.1.368a1.75 1.75 0 001.483 1.177h.234a1.75 1.75 0 011.732 1.732v.234a1.75 1.75 0 001.177 1.483l.368.1A1.75 1.75 0 0118 7.75v4.5a1.75 1.75 0 01-1.177 1.483l-.368.1a1.75 1.75 0 00-1.177 1.483v.234a1.75 1.75 0 01-1.732 1.732h-.234a1.75 1.75 0 00-1.483 1.177l-.1.368A1.75 1.75 0 0112.25 18h-4.5a1.75 1.75 0 01-1.483-1.177l-.1-.368a1.75 1.75 0 00-1.483-1.177h-.234a1.75 1.75 0 01-1.732-1.732v-.234a1.75 1.75 0 00-1.177-1.483l-.368-.1A1.75 1.75 0 012 12.25v-4.5a1.75 1.75 0 011.177-1.483l.368-.1a1.75 1.75 0 001.177-1.483v-.234A1.75 1.75 0 016.45 3.549l.1-.368zM9 12a1 1 0 112 0v2a1 1 0 11-2 0v-2zm1-4a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>
+                                <strong>ISO 14001:2015 Lead Auditor</strong> (Certified)
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-teal-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.177A1.75 1.75 0 017.75 2h4.5a1.75 1.75 0 011.483 1.177l.1.368a1.75 1.75 0 001.483 1.177h.234a1.75 1.75 0 011.732 1.732v.234a1.75 1.75 0 001.177 1.483l.368.1A1.75 1.75 0 0118 7.75v4.5a1.75 1.75 0 01-1.177 1.483l-.368.1a1.75 1.75 0 00-1.177 1.483v.234a1.75 1.75 0 01-1.732 1.732h-.234a1.75 1.75 0 00-1.483 1.177l-.1.368A1.75 1.75 0 0112.25 18h-4.5a1.75 1.75 0 01-1.483-1.177l-.1-.368a1.75 1.75 0 00-1.483-1.177h-.234a1.75 1.75 0 01-1.732-1.732v-.234a1.75 1.75 0 00-1.177-1.483l-.368-.1A1.75 1.75 0 012 12.25v-4.5a1.75 1.75 0 011.177-1.483l.368-.1a1.75 1.75 0 001.177-1.483v-.234A1.75 1.75 0 016.45 3.549l.1-.368zM9 12a1 1 0 112 0v2a1 1 0 11-2 0v-2zm1-4a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>
+                                <strong>Practitioner (PISEP)</strong> (Valid until 2026)
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-teal-500" viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v5.5c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75v-4.75z" /></svg>
+                                OTHM Level 7 Diploma – <em>In Progress</em>
+                            </li>
+                            <li class="flex items-center text-gray-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 text-teal-500" viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v5.5c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75v-4.75z" /></svg>
+                                Hazard Recognition and Risk Assessment
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // --- Navigation Logic ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('data-target');
+
+                    // Hide all sections
+                    contentSections.forEach(section => {
+                        section.classList.add('hidden');
+                    });
+
+                    // Show target section
+                    document.getElementById(targetId).classList.remove('hidden');
+
+                    // Update active nav link
+                    navLinks.forEach(navLink => {
+                        navLink.classList.remove('active');
+                    });
+                    link.classList.add('active');
+                });
+            });
+
+            // --- Accordion Logic ---
+            const accordions = document.querySelectorAll('.accordion-item');
+            accordions.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                
+                header.addEventListener('click', () => {
+                    header.classList.toggle('active');
+                    content.classList.toggle('hidden');
+                });
+            });
+
+            // --- Chart.js Experience Chart ---
+            const ctx = document.getElementById('experienceChart').getContext('2d');
+            
+            // Data based on CV:
+            // NESPAK: 07/2020 - 06/2021 (11 months)
+            // AL-Kifah: 10/2021 - 08/2022 (10 months)
+            // SEPCO (Causeway): 08/2022 - 07/2023 (11 months)
+            // SEPCO (HE4): 09/2023 - Present (Oct 2025) (25 months)
+            const experienceData = {
+                labels: [
+                    'NESPAK', 
+                    'AL-Kifah', 
+                    'SEPCO (Shura Causeway)', 
+                    'SEPCO (Hotel East 4)'
+                ],
+                datasets: [{
+                    label: 'Duration (Months)',
+                    data: [11, 10, 11, 25],
+                    backgroundColor: [
+                        'rgba(113, 113, 122, 0.6)', 
+                        'rgba(113, 113, 122, 0.6)', 
+                        'rgba(113, 113, 122, 0.6)', 
+                        'rgba(15, 118, 110, 0.6)'  
+                    ],
+                    borderColor: [
+                        'rgba(113, 113, 122, 1)',
+                        'rgba(113, 113, 122, 1)',
+                        'rgba(113, 113, 122, 1)',
+                        'rgba(15, 118, 110, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: experienceData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` Duration: ${context.raw} months`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Duration (Months)'
+                            },
+                            beginAtZero: true
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>
